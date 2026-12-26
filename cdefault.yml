@@ -3,14 +3,20 @@ default:
   misc:
     - for-compiler: AC6
       C-CPP:
+        - -fomit-frame-pointer
+        - -ffunction-sections              # added default (also default in armclang)
+        - -fdata-sections                  # added default (also default in armclang)
+        - -fno-exceptions                  # remove if C++ uses try/catch (auto-selects no-exceptions C++ libs)
+        - -fno-unwind-tables               # omit unwind tables (.ARM.exidx / .eh_frame)
+        - -fno-asynchronous-unwind-tables  # omit asynchronous unwind tables
         - -Wno-macro-redefined
         - -Wno-pragma-pack
         - -Wno-parentheses-equality
         - -Wno-license-management
       C:
         - -std=gnu11
-        - -ffunction-sections # added default
-        - -fdata-sections # added default
+      CPP:
+        - -fno-rtti                        # remove if C++ uses dynamic_cast/typeid (requires -fno-exceptions)
       ASM:
         - -masm=auto
       Link:
@@ -18,17 +24,18 @@ default:
         - --info=summarysizes
         - --summary_stderr
         - --diag_suppress=L6314W
-        - --map # added default
-        - --load_addr_map_info # added default
-        - --xref # added default
-        - --callgraph # added default
-        - --symbols # added default
-        - --info=sizes # added default
-        - --info=totals # added default
-        - --info=unused # added default
-        - --info=veneers # added default
-        - --strict # added default
-        - --remove # added default
+        - --map                            # added default
+        - --load_addr_map_info             # added default
+        - --xref                           # added default
+        - --callgraph                      # added default
+        - --symbols                        # added default
+        - --info=sizes                     # added default
+        - --info=totals                    # added default
+        - --info=unused                    # added default
+        - --info=veneers                   # added default
+        - --strict                         # added default
+        - --remove                         # added default
+        # - --no_exceptions                # fail link if any exception tables remain
 
     - for-compiler: GCC
       C-CPP:
@@ -43,18 +50,32 @@ default:
         - --specs=nosys.specs
         - -Wl,-print-memory-usage
         - -Wl,--gc-sections
-        - -Wl,--no-warn-rwx-segments   # suppress incorrect linker warning
+        - -Wl,--no-warn-rwx-segments       # suppress incorrect linker warning
 
     - for-compiler: CLANG
       C-CPP:
         - -fomit-frame-pointer
         - -ffunction-sections
         - -fdata-sections
+        - -fno-exceptions                  # remove if C++ uses try/catch
+        - -fno-unwind-tables               # omit unwind tables (.ARM.exidx / .eh_frame)
+        - -fno-asynchronous-unwind-tables  # omit asynchronous unwind tables
+        - -Wno-macro-redefined             # AC6 equivalent
+        - -Wno-pragma-pack                 # AC6 equivalent
+        - -Wno-parentheses-equality        # AC6 equivalent
       C:
         - -std=gnu11
+      CPP:
+        - -fno-rtti                        # remove if C++ uses dynamic_cast/typeid
       Link:
-        - -Wl,-print-memory-usage
-        - -Wl,--gc-sections
+        - -fno-exceptions                  # select multilib without exceptions
+        - -fno-rtti                        # select multilib without RTTI
+        - -Wl,--entry=Reset_Handler        # AC6 equivalent of --entry=Reset_Handler
+        - -Wl,-print-memory-usage          # AC6 equivalent of --info=summarysizes
+        - -Wl,--gc-sections                # AC6 equivalent of --remove
+        - -Wl,--icf=safe                   # safe identical code folding (ld.lld)
+        - -Wl,--cref                       # AC6 equivalent of --xref (written to .map file)
+        # - -Wl,--print-gc-sections        # AC6 equivalent of --info=unused (verbose output)
 
     - for-compiler: IAR
       C-CPP:
